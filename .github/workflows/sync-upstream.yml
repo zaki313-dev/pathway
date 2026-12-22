@@ -1,0 +1,44 @@
+name: Sync upstream Pathway updates
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-pathway-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out destination repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch original developer updates
+        run: |
+          git remote add upstream https://github.com/Bismoy-bismoygit12/Pathway-final.git
+          git fetch upstream main
+
+      - name: Merge upstream changes
+        run: |
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Destination already contains the latest upstream commit."
+            exit 0
+          fi
+          git merge --no-edit --allow-unrelated-histories -X theirs upstream/main
+
+      - name: Push synced changes to pathway
+        run: git push origin HEAD:main
