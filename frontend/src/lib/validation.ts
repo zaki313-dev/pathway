@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Zod's faster mode builds code with eval, which the site's Content-Security-Policy blocks.
+z.config({ jitless: true });
+
 /* ------------------------------------------------------------------ *
  * Shared Zod schemas for every Pathway form.
  * Mirrors backend/src/validation so users see the same rules early.
@@ -126,9 +129,16 @@ export const changePasswordSchema = z
   .superRefine(matchPasswords);
 
 export const doctorProfileSchema = z.object({
+  fullName,
+  phone: optionalBdPhone,
   city: optText('City', 100),
-  hospital: optText('Hospital', 255),
+  address: optText('Address', 255),
+  hospital: reqText('Hospital', 190),
+  designation: optText('Designation', 150),
+  subSpecialization: optText('Sub-specialization', 150),
+  languages: optText('Languages', 255),
   bio: optText('Bio', 3000),
+  experienceYears: numberInRange('Experience years', 0, 70),
   fee: numberInRange('Consultation fee', 0, 100000),
 });
 

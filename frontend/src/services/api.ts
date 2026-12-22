@@ -17,7 +17,7 @@ function resolveApiBaseUrl(): string {
 }
 
 const API_BASE_URL = resolveApiBaseUrl();
-const TOKEN_KEY = 'pathway_jwt_token';
+export const TOKEN_KEY = 'pathway_jwt_token';
 export const ACCOUNT_SUSPENDED_EVENT = 'pathway:account-suspended';
 
 export function getApiBaseUrl(): string {
@@ -47,6 +47,14 @@ export function setAuthToken(token: string | null) {
   } else {
     localStorage.removeItem(TOKEN_KEY);
   }
+}
+
+/** Signs out: forgets the token here and tells the server to stop accepting it. */
+export function endSession() {
+  const token = getAuthToken();
+  setAuthToken(null);
+  // sendBeacon still delivers while the page is closing, so Quick Exit does not have to wait for it.
+  if (token) navigator.sendBeacon(`${API_BASE_URL}/auth/logout`, token);
 }
 
 interface RequestOptions extends RequestInit {
